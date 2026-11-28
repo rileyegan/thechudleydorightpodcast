@@ -12,8 +12,10 @@ The Chudley Do Right Podcast — Mac setup
      ./mac-setup/install-mac.sh
 
    Homebrew may ask for your Mac password. That is expected.
-   Source Record and DaVinci Resolve still need a click on the
-   pages the installer opens (Resolve wants a free Blackmagic account).
+   The installer downloads the OBS Source Record plugin, installs
+   DaVinci Resolve from the Mac App Store (sign in if macOS asks),
+   and creates live-stream/destination.json from the example when
+   that file is missing. Fill in that file before a live stream.
 
 3. Headphones on. On show day, join as Bobby:
 
