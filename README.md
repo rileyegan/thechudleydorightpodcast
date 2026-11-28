@@ -36,9 +36,9 @@ dedicated video feed and audio level in OBS.
 # Safety: only changes the shell's working directory.
 cd thechudleydorightpodcast
 
-# Install/verify OBS and open pages for Source Record, Resolve, VDO.Ninja.
-# Safety: may call brew/winget/flatpak/apt (can ask for your password).
-# Does NOT pipe curl|bash. Resolve still needs a free Blackmagic account.
+# Install/verify OBS, Source Record, Resolve, ffmpeg, and Python helpers.
+# Safety: may call brew/winget/flatpak/apt/mas (can ask for your password
+# or App Store sign-in). Homebrew's install.sh is saved to a file, not piped.
 python3 install_podcast_stack.py
 ```
 
@@ -79,9 +79,9 @@ YouTube, Twitch, or a custom RTMP host, then either website embeds that
 player. The destination is still unchosen — fill in the blanks later:
 
 - Playbook: [`live-stream/README.md`](live-stream/README.md)
-- Copy [`live-stream/destination.example.json`](live-stream/destination.example.json)
-  to `live-stream/destination.json` (gitignored) once you pick Riley's site
-  or Bobby's, plus an ingest host
+- The installer copies [`live-stream/destination.example.json`](live-stream/destination.example.json)
+  to `live-stream/destination.json` (gitignored) when that file is missing.
+  Fill it in once you pick Riley's site or Bobby's, plus an ingest host
 - Drop [`live-stream/embed.example.html`](live-stream/embed.example.html) on
   that site
 - `python3 live-stream/check_destination.py` reports what is still blank

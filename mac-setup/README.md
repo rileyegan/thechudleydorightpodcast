@@ -45,11 +45,13 @@ then double-click again.
 | ffmpeg | Yes, via Homebrew if needed |
 | Python PDF/Word/Excel helpers | Yes, into this folder's `vendor/` |
 | VDO.Ninja | Opens in your browser (no install) |
-| Source Record (OBS plugin) | Opens the download page — pick the macOS build for your OBS |
-| DaVinci Resolve | Opens Blackmagic's site — free account required |
-| Homebrew / Python 3.9+ | Installs Python via brew if brew is already there; otherwise opens https://brew.sh |
+| Source Record (OBS plugin) | Yes, latest GitHub release into your OBS plugin folder |
+| DaVinci Resolve | Yes, free Mac App Store app (sign in if macOS asks) |
+| Live stream destination | Copies `destination.example.json` if `destination.json` is missing |
+| Homebrew / Python 3.9+ | Installs Homebrew when it is missing, then Python if needed |
 
-It does **not** pipe `curl | bash`. It does **not** install Discord unless you
+It downloads Homebrew's install script to a file and runs that file. It does
+not pipe `curl | bash`. It does **not** install Discord unless you
 run `python3 install_podcast_stack.py` without `--skip-optional`.
 
 ## Session join link (Host B — Bobby)
