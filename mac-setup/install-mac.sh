@@ -4,10 +4,10 @@
 # -----
 # uname           Reports the OS. Here: refuse to run on non-Mac.
 # xcode-select    Apple command-line tools. Here: required before Homebrew/Python.
-# brew            Homebrew. Here: installs Python, and later OBS/ffmpeg via the
-#                 Python installer. This script does NOT pipe curl|bash.
+# brew            Homebrew. Here: installs Python when the system Python is too old.
+# curl            Downloads Homebrew's install.sh to a file when brew is missing.
 # python3         Interpreter. Here: runs install_podcast_stack.py.
-# chmod / open    Fix permissions / open brew.sh if Homebrew is missing.
+# chmod           Marks the installer executable.
 # =============================================================================
 #
 # Mac bootstrap for The Chudley Do Right Podcast.
@@ -41,26 +41,45 @@ if ! xcode-select -p >/dev/null 2>&1; then
     exit 1
 fi
 
+add_brew_path() {
+    if [ -x /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [ -x /usr/local/bin/brew ]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+    fi
+}
+
+install_homebrew() {
+    echo "Installing Homebrew…"
+    echo "Downloading the official install.sh, then running that file."
+    echo "It may ask for your Mac password."
+    script="$(mktemp)"
+    # Safety: save the script, then run the file. Does not pipe curl into bash.
+    curl -fsSL -o "$script" https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh
+    NONINTERACTIVE=1 /bin/bash "$script"
+    rm -f "$script"
+    add_brew_path
+}
+
 python_ok() {
     command -v python3 >/dev/null 2>&1 || return 1
     python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)'
 }
 
+add_brew_path
+
 if ! python_ok; then
-    if command -v brew >/dev/null 2>&1; then
-        echo "Installing Python 3 with Homebrew…"
-        # Safety: official brew formula name; does not pipe curl|bash.
-        brew install python
-    else
-        echo "Python 3.9+ is missing, and Homebrew is not installed."
-        echo
-        echo "1. Open https://brew.sh and install Homebrew (their official command)."
-        echo "2. Close Terminal, open a new window, then run this installer again."
-        echo
-        echo "This script will not run Homebrew's remote install for you."
-        open "https://brew.sh" || true
+    if ! command -v brew >/dev/null 2>&1; then
+        install_homebrew
+    fi
+    if ! command -v brew >/dev/null 2>&1; then
+        echo "Python 3.9+ is missing, and Homebrew did not install."
+        echo "Install Homebrew from https://brew.sh and run this script again."
         exit 1
     fi
+    echo "Installing Python 3 with Homebrew…"
+    # Safety: official brew formula name.
+    brew install python
 fi
 
 if ! python_ok; then
@@ -72,10 +91,10 @@ echo "Using: $(command -v python3) ($(python3 -c 'import sys; print(sys.version.
 echo
 
 # Default: skip Discord download. OBS, ffmpeg, Python libs, VDO.Ninja,
-# Source Record pages, and Resolve download page still run.
+# Source Record, Resolve, and the live-stream destination file still run.
 if [ "$#" -eq 0 ]; then
     set -- --skip-optional
 fi
 
-# Safety: argv only; never shell=True; never pipes a remote script into bash.
+# Safety: argv only. Homebrew's installer, when needed, is a downloaded file.
 exec python3 "$ROOT/install_podcast_stack.py" "$@"
